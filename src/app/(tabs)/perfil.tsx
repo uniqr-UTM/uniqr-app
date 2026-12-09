@@ -13,6 +13,12 @@ import { colors, spacing, touch } from '@/theme';
 export default function Perfil() {
   const { recordatorios, setRecordatorios, reportes, salir } = useApp();
   const info = (slug: string) => () => router.push({ pathname: '/info/[slug]', params: { slug } });
+  const pendientes = reportes.filter((r) => r.estado === 'Pendiente de enviar').length;
+  const enviados = reportes.length - pendientes;
+  const resumen = [
+    enviados ? `${enviados} ${enviados === 1 ? 'enviado' : 'enviados'}` : '',
+    pendientes ? `${pendientes} pendiente${pendientes === 1 ? '' : 's'} de enviar` : '',
+  ].filter(Boolean).join(', ');
 
   return (
     <Screen live>
@@ -25,7 +31,7 @@ export default function Perfil() {
       <Group title="Ayuda">
         <Row
           title="Mis reportes"
-          subtitle={reportes.length ? `${reportes.length} ${reportes.length === 1 ? 'enviado' : 'enviados'}` : 'Aún no has enviado ninguno'}
+          subtitle={resumen || 'Aún no has enviado ninguno'}
           onPress={() => router.push('/reportes')}
         />
         <Row title="Cómo funciona UniQR" onPress={info('como')} />

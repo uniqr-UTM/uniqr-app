@@ -11,7 +11,7 @@ import { spacing } from '@/theme';
 
 export default function ReporteScreen() {
   const { folio, nuevo } = useLocalSearchParams<{ folio: string; nuevo?: string }>();
-  const { reportes, retirarReporte } = useApp();
+  const { reportes, retirarReporte, esAdeudo } = useApp();
   const r = reportes.find((x) => x.folio === folio);
 
   if (!r) {
@@ -55,7 +55,9 @@ export default function ReporteScreen() {
           onPress={() =>
             confirmar({
               titulo: '¿Retirar el reporte?',
-              texto: 'El área dejará de revisarlo. Podrás enviar otro después.',
+              texto: r.prestamoId && esAdeudo(r.prestamoId)
+                ? 'El área dejará de revisarlo y el adeudo seguirá pendiente. Podrás enviar otro después.'
+                : 'El área dejará de revisarlo. Podrás enviar otro después.',
               si: 'Retirar',
               no: 'Conservarlo',
               onSi: () => {
