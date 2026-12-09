@@ -10,12 +10,15 @@ import { colors, spacing } from '@/theme';
 
 /** Solo para quien modera la prueba de usabilidad. */
 export default function Prueba() {
-  const { sinConexion, setSinConexion, adeudoCerrado, setAdeudoCerrado, reiniciar } = useApp();
+  const { simulaSinConexion, sinConexion, setSinConexion, adeudoCerrado, setAdeudoCerrado, reiniciar } = useApp();
   return (
     <Screen>
       <ThemedText>Cambia el escenario entre tareas. Quien participa no debe ver esta pantalla.</ThemedText>
+      <ThemedText variant="small">
+        {`La app también detecta el modo avión. Conexión ahora: ${sinConexion && !simulaSinConexion ? 'sin red en el dispositivo' : sinConexion ? 'simulada sin conexión' : 'con conexión'}.`}
+      </ThemedText>
       <Group title="Escenario">
-        <Opcion label="Simular sin conexión" value={sinConexion} onChange={setSinConexion} />
+        <Opcion label="Simular sin conexión" value={simulaSinConexion} onChange={setSinConexion} />
         <Opcion label="Adeudo de la probeta cerrado" value={adeudoCerrado} onChange={setAdeudoCerrado} />
       </Group>
       <Button

@@ -62,7 +62,7 @@ export type Asistencia = { id: string; servicio: string; grupo: Grupo; fecha: st
 export const ASISTENCIAS: Asistencia[] = [
   { id: 'a6', servicio: 'Biblioteca', grupo: 'Biblioteca', fecha: 'Hoy, 8:00 a 10:00', cuenta: '2 horas' },
   { id: 'a5', servicio: 'Taller de guitarra', grupo: 'Talleres', fecha: 'Sáb 28 nov, 10:00', cuenta: '1 sesión' },
-  { id: 'a4', servicio: 'Gimnasio', grupo: 'Deportes', fecha: 'Vie 27 nov, 18:30', cuenta: '1 visita' },
+  { id: 'a4', servicio: 'Gimnasio', grupo: 'Deportes', fecha: 'Jue 26 nov, 18:30', cuenta: '1 visita' },
   { id: 'a3', servicio: 'Biblioteca', grupo: 'Biblioteca', fecha: 'Jue 26 nov, 12:00 a 14:00', cuenta: '2 horas' },
   { id: 'a2', servicio: 'Gimnasio', grupo: 'Deportes', fecha: 'Mié 25 nov, 18:30', cuenta: '1 visita' },
   { id: 'a1', servicio: 'Taller de guitarra', grupo: 'Talleres', fecha: 'Sáb 21 nov, 10:00', cuenta: '1 sesión' },
@@ -152,6 +152,8 @@ export const INFO: Record<string, Documento> = {
     puntos: [
       { t: '¿Puedo usar UniQR en lugar de mi credencial?', d: 'No. Siempre debes traer tu credencial física.' },
       { t: '¿Qué hago si un registro está mal?', d: 'Ábrelo en Historial y toca «Reportar un error».' },
+      { t: '¿Puedo pagar un adeudo en UniQR?', d: 'No. Aquí no se hacen pagos: el adeudo se cierra en el área donde se registró.' },
+      { t: '¿Quién puede ver mis préstamos y adeudos?', d: 'Tú, el encargado del área y Servicios Escolares, cada uno solo lo que necesita. Nadie más: ni compañeros ni familiares.' },
       { t: '¿Qué significa «En revisión»?', d: 'El área recibió tu reporte y todavía no responde. El registro no se borra.' },
       { t: '¿Qué pasa si no tengo internet?', d: 'Ves los últimos datos guardados. Los reportes se envían cuando vuelva la conexión.' },
     ],

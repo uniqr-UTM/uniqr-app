@@ -118,7 +118,7 @@ export default function Historial() {
       {vista === 'asistencias' ? (
         <View style={{ gap: spacing.sm }}>
           {asistencias.length ? (
-            <Group title="Registradas">
+            <Group title="Registradas" footer="Aquí ves tus asistencias más recientes. El total del semestre está en Progreso.">
               {asistencias.map((a) => <Row key={a.id} title={a.servicio} subtitle={a.fecha}><Badge tone="success" label={a.cuenta} /></Row>)}
             </Group>
           ) : null}

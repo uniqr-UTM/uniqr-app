@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { addNetworkStateListener, getNetworkStateAsync, type NetworkState } from 'expo-network';
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { ADEUDO_PRESTAMO_ID, SNAPSHOT_TIME, TEST_USER } from '@/data/mock';
@@ -19,6 +20,7 @@ type Data = {
   reportes: Reporte[];
   siguienteFolio: number;
   constancia: string | null;
+  /** Sin conexión simulada desde el panel de moderación. */
   sinConexion: boolean;
   adeudoCerrado: boolean;
   actualizado: string;
@@ -26,7 +28,7 @@ type Data = {
 
 const INICIAL: Data = {
   sesion: false,
-  recordatorios: true,
+  recordatorios: false,
   reportes: [],
   siguienteFolio: 231,
   constancia: null,
@@ -36,12 +38,32 @@ const INICIAL: Data = {
 };
 
 const KEY = 'uniqr-prototipo-v1';
+const caida = (r: NetworkState) => r.isConnected === false || r.isInternetReachable === false;
+/** Al volver la conexión, los reportes guardados se envían. */
+const enviarPendientes = (d: Data): Data =>
+  d.reportes.some((r) => r.estado === 'Pendiente de enviar')
+    ? { ...d, reportes: d.reportes.map((r) => ({ ...r, estado: 'En revisión' as const })) }
+    : d;
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function useAppValue() {
   const [data, setData] = useState<Data>(INICIAL);
   const [listo, setListo] = useState(false);
   const [actualizando, setActualizando] = useState(false);
+  // Conexión real del dispositivo (p. ej. modo avión).
+  const [redCaida, setRedCaida] = useState(false);
+  const sinConexion = data.sinConexion || redCaida;
+
+  useEffect(() => {
+    const aplicar = (r: NetworkState) => {
+      const sinRed = caida(r);
+      setRedCaida(sinRed);
+      if (!sinRed) setData((d) => (d.sinConexion ? d : enviarPendientes(d)));
+    };
+    getNetworkStateAsync().then(aplicar).catch(() => {});
+    const sub = addNetworkStateListener(aplicar);
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
@@ -59,6 +81,8 @@ function useAppValue() {
     const activo = (id: string) => data.reportes.find((r) => r.prestamoId === id);
     return {
       ...data,
+      sinConexion,
+      simulaSinConexion: data.sinConexion,
       listo,
       actualizando,
       tieneAdeudo: !data.adeudoCerrado,
@@ -67,7 +91,7 @@ function useAppValue() {
 
       async entrar(matricula: string, password: string): Promise<'ok' | 'sin-conexion' | 'incorrecta'> {
         await espera(600);
-        if (data.sinConexion) return 'sin-conexion';
+        if (sinConexion) return 'sin-conexion';
         if (matricula !== TEST_USER.matricula || password !== TEST_USER.password) return 'incorrecta';
         set({ sesion: true });
         return 'ok';
@@ -78,7 +102,7 @@ function useAppValue() {
         setActualizando(true);
         await espera(700);
         setActualizando(false);
-        if (data.sinConexion) return false;
+        if (sinConexion) return false;
         set({ actualizado: 'hace un momento' });
         return true;
       },
@@ -89,7 +113,7 @@ function useAppValue() {
         setData((d) => ({
           ...d,
           siguienteFolio: d.siguienteFolio + 1,
-          reportes: [{ ...r, folio, estado: d.sinConexion ? 'Pendiente de enviar' : 'En revisión' }, ...d.reportes],
+          reportes: [{ ...r, folio, estado: sinConexion ? 'Pendiente de enviar' : 'En revisión' }, ...d.reportes],
         }));
         return folio;
       },
@@ -101,16 +125,11 @@ function useAppValue() {
       cancelarConstancia: () => set({ constancia: null }),
 
       // Panel de quien modera la prueba
-      setSinConexion: (v: boolean) =>
-        setData((d) => ({
-          ...d,
-          sinConexion: v,
-          reportes: v ? d.reportes : d.reportes.map((r) => ({ ...r, estado: 'En revisión' as const })),
-        })),
+      setSinConexion: (v: boolean) => setData((d) => (v || redCaida ? { ...d, sinConexion: v } : enviarPendientes({ ...d, sinConexion: v }))),
       setAdeudoCerrado: (v: boolean) => set({ adeudoCerrado: v, constancia: null }),
       reiniciar: () => setData(INICIAL),
     };
-  }, [data, listo, actualizando]);
+  }, [data, listo, actualizando, sinConexion, redCaida]);
 }
 
 const Ctx = createContext<ReturnType<typeof useAppValue> | null>(null);
