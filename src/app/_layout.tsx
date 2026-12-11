@@ -50,6 +50,7 @@ function Rutas() {
         <Stack.Screen name="reporte/[folio]" options={{ title: 'Reporte' }} />
         <Stack.Screen name="reportes" options={{ title: 'Mis reportes' }} />
         <Stack.Screen name="guia/[slug]" />
+        <Stack.Screen name="foto" options={{ title: 'Foto del material' }} />
       </Stack.Protected>
       <Stack.Protected guard={!sesion}>
         <Stack.Screen name="login" options={{ headerShown: false, title: 'Entrar' }} />

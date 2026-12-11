@@ -15,6 +15,9 @@ export const SNAPSHOT_TIME = '10:42';
 
 export type Grupo = 'Laboratorios' | 'Biblioteca' | 'Talleres' | 'Deportes';
 
+/** Foto que toma el encargado como evidencia del estado del material. */
+export type Foto = { momento: 'prestamo' | 'devolucion'; src: number; fecha: string; descripcion: string };
+
 export type Prestamo = {
   id: string;
   folio: string;
@@ -29,6 +32,7 @@ export type Prestamo = {
   estado: 'vence-hoy' | 'activo' | 'danado' | 'ok';
   etiqueta: string;
   registro: string;
+  fotos?: Foto[];
 };
 
 export const PRESTAMOS: Prestamo[] = [
@@ -36,21 +40,31 @@ export const PRESTAMOS: Prestamo[] = [
     id: 'p1051', folio: 'P-1051', material: 'Osciloscopio digital', area: 'Lab. de Electrónica', grupo: 'Laboratorios',
     prestado: 'lun 30 nov, 9:10', vence: 'hoy, 14:00', estadoEntrega: 'Bueno', estado: 'vence-hoy',
     etiqueta: 'Vence hoy, 14:00', registro: 'Encargado de turno',
+    fotos: [{ momento: 'prestamo', src: require('@/../assets/evidencia/osciloscopio-prestamo.jpg'), fecha: 'lun 30 nov, 9:10', descripcion: 'Osciloscopio completo, con la pantalla y las perillas sin daños.' }],
   },
   {
     id: 'p1047', folio: 'P-1047', material: 'Cálculo de Stewart', area: 'Biblioteca', grupo: 'Biblioteca',
     prestado: 'jue 26 nov, 12:30', vence: 'jue 3 dic, 20:00', estadoEntrega: 'Bueno', estado: 'activo',
     etiqueta: 'Vence jue 3 dic', registro: 'Encargado de turno',
+    fotos: [{ momento: 'prestamo', src: require('@/../assets/evidencia/libro-prestamo.jpg'), fecha: 'jue 26 nov, 12:30', descripcion: 'Portada del libro Cálculo de Stewart, sin daños.' }],
   },
   {
     id: 'p1042', folio: 'P-1042', material: 'Probeta de 100 ml', area: 'Lab. de Química', grupo: 'Laboratorios',
     prestado: 'mar 24 nov, 11:05', devuelto: 'mié 25 nov, 13:20', estadoEntrega: 'Bueno', estadoDevolucion: 'Astillado',
     estado: 'danado', etiqueta: 'Devuelta astillada, 25 nov', registro: 'Encargado de turno',
+    fotos: [
+      { momento: 'prestamo', src: require('@/../assets/evidencia/probeta-prestamo.jpg'), fecha: 'mar 24 nov, 11:05', descripcion: 'Probeta de 100 ml entera, con el borde sin daños.' },
+      { momento: 'devolucion', src: require('@/../assets/evidencia/probeta-devolucion.jpg'), fecha: 'mié 25 nov, 13:20', descripcion: 'Probeta de 100 ml con el borde astillado y una grieta.' },
+    ],
   },
   {
     id: 'p1030', folio: 'P-1030', material: 'Multímetro', area: 'Lab. de Electrónica', grupo: 'Laboratorios',
     prestado: 'mié 18 nov, 9:00', devuelto: 'mié 18 nov, 10:50', estadoEntrega: 'Bueno', estadoDevolucion: 'Bueno',
     estado: 'ok', etiqueta: 'Devuelto en buen estado, 18 nov', registro: 'Encargado de turno',
+    fotos: [
+      { momento: 'prestamo', src: require('@/../assets/evidencia/multimetro-prestamo.jpg'), fecha: 'mié 18 nov, 9:00', descripcion: 'Multímetro completo, encendido y sin daños.' },
+      { momento: 'devolucion', src: require('@/../assets/evidencia/multimetro-devolucion.jpg'), fecha: 'mié 18 nov, 10:50', descripcion: 'Multímetro completo, encendido y sin daños.' },
+    ],
   },
 ];
 
@@ -92,8 +106,8 @@ export const GUIAS: Record<string, Documento> = {
   laboratorio: {
     titulo: 'Pedir material en un laboratorio',
     intro: 'Necesitas tu credencial física y no tener adeudos en ese laboratorio.',
-    pasos: ['Presenta tu credencial al encargado.', 'El encargado escanea el código de tu credencial.', 'Revisa el material antes de recibirlo y di si tiene algún daño.', 'Comprueba en Historial que el préstamo quedó registrado.'],
-    nota: 'Al devolver, espera a que el encargado registre el estado del material.',
+    pasos: ['Presenta tu credencial al encargado.', 'El encargado escanea el código de tu credencial.', 'Revisa el material antes de recibirlo y di si tiene algún daño.', 'El encargado toma una foto del material.', 'Comprueba en Historial que el préstamo quedó registrado, con la foto.'],
+    nota: 'Al devolver, espera a que el encargado registre el estado del material y tome otra foto.',
   },
   libro: {
     titulo: 'Pedir un libro en la biblioteca',
@@ -119,6 +133,7 @@ export const INFO: Record<string, Documento> = {
     intro: 'Solo lo necesario para llevar tus registros.',
     puntos: [
       { t: 'Sí guarda', d: 'Matrícula, nombre, carrera, préstamos, asistencias, adeudos y los reportes que envías.' },
+      { t: 'Fotos del material', d: 'El encargado fotografía el material al prestarlo y al devolverlo. Las fotos muestran solo el material, no a ti.' },
       { t: 'No guarda', d: 'Ubicación, CURP, dirección, teléfono ni calificaciones.' },
       { t: 'El QR de tu credencial', d: 'En UniQR solo se usa para leer tu matrícula.' },
     ],
@@ -144,13 +159,14 @@ export const INFO: Record<string, Documento> = {
   como: {
     titulo: 'Cómo funciona UniQR',
     intro: 'Tú presentas tu credencial; el encargado la escanea; aquí consultas lo que quedó registrado.',
-    pasos: ['Presenta tu credencial física en el área.', 'El encargado la escanea y registra el préstamo o la asistencia.', 'Revisa el registro en Historial.', 'Si algo está mal, abre el registro y repórtalo.'],
+    pasos: ['Presenta tu credencial física en el área.', 'El encargado la escanea y registra el préstamo o la asistencia. En un préstamo, también toma una foto del material.', 'Revisa el registro en Historial.', 'Si algo está mal, abre el registro y repórtalo.'],
   },
   preguntas: {
     titulo: 'Preguntas frecuentes',
     intro: 'Respuestas rápidas.',
     puntos: [
       { t: '¿Puedo usar UniQR en lugar de mi credencial?', d: 'No. Siempre debes traer tu credencial física.' },
+      { t: '¿Para qué son las fotos del material?', d: 'Son la evidencia de cómo estaba al prestarlo y al devolverlo. Las ves en el detalle de cada préstamo.' },
       { t: '¿Qué hago si un registro está mal?', d: 'Ábrelo en Historial y toca «Reportar un error».' },
       { t: '¿Puedo pagar un adeudo en UniQR?', d: 'No. Aquí no se hacen pagos: el adeudo se cierra en el área donde se registró.' },
       { t: '¿Quién puede ver mis préstamos y adeudos?', d: 'Tú, el encargado del área y Servicios Escolares, cada uno solo lo que necesita. Nadie más: ni compañeros ni familiares.' },

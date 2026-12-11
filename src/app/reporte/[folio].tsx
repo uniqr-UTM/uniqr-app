@@ -39,6 +39,7 @@ export default function ReporteScreen() {
         <Fact label="Folio" value={r.folio} />
         <Fact label="Registro" value={r.asunto} />
         <Fact label="Motivo" value={r.motivo} />
+        {r.cuando ? <Fact label={r.prestamoId ? 'Fecha correcta' : 'Cuándo fuiste'} value={r.cuando} /> : null}
         {r.detalle ? <Fact label="Lo que escribiste" value={r.detalle} /> : null}
         <Fact label="Estado" value={r.estado} />
       </Group>
