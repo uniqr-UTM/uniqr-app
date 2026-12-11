@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { FotosEvidencia } from '@/components/fotos';
 import { Fact, Group, Steps } from '@/components/group';
 import { Notice } from '@/components/notice';
 import { Screen } from '@/components/screen';
@@ -55,6 +56,8 @@ export default function DetallePrestamo() {
           <Steps items={[`Regrésalo donde lo pediste (${p.area}), con tu credencial.`, 'Espera a que el encargado registre el estado.', 'Comprueba aquí que aparece como devuelto.']} />
         </Group>
       ) : null}
+
+      <FotosEvidencia p={p} />
 
       <Group title="Datos del registro">
         <Fact label="Prestado" value={p.prestado} />

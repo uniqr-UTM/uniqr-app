@@ -11,6 +11,8 @@ export type Reporte = {
   asunto: string;
   motivo: string;
   detalle: string;
+  /** Día y hora elegidos con los selectores. */
+  cuando?: string;
   estado: 'En revisión' | 'Pendiente de enviar';
 };
 

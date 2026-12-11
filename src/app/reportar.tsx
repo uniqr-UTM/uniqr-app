@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { confirmar } from '@/components/confirm';
+import { SelectorDia, SelectorHora, textoFechaHora, ultimosDias } from '@/components/fecha-hora';
 import { Field } from '@/components/field';
 import { Fact, Group } from '@/components/group';
 import { Notice } from '@/components/notice';
@@ -14,6 +15,8 @@ import { useApp } from '@/state/app-state';
 import { colors, radius, spacing } from '@/theme';
 
 const MAX = 300;
+const MOTIVO_FECHA = 'La fecha o la hora no son correctas';
+const DIAS = ultimosDias(14);
 
 /** Con `id` reporta un préstamo; sin `id`, una asistencia que no aparece. */
 export default function Reportar() {
@@ -23,15 +26,24 @@ export default function Reportar() {
   const opciones = prestamo ? MOTIVOS_PRESTAMO : PROGRESO.map((p) => p.servicio);
   const [motivo, setMotivo] = useState<string | null>(null);
   const [detalle, setDetalle] = useState('');
+  const [dia, setDia] = useState<string | null>(null);
+  const [hora, setHora] = useState<number | null>(null);
+  const [minuto, setMinuto] = useState(0);
   const [enviando, setEnviando] = useState(false);
+
+  // Para una asistencia, o si la fecha de un préstamo está mal, se pide el día y la hora con selectores.
+  const pideFecha = !prestamo || motivo === MOTIVO_FECHA;
+  const diaSel = DIAS.find((d) => d.id === dia);
+  const cuando = pideFecha && diaSel && hora !== null ? textoFechaHora(diaSel, hora, minuto) : undefined;
 
   const falta = !motivo
     ? prestamo ? 'Elige qué está mal para poder enviarlo.' : 'Elige el servicio para poder enviarlo.'
-    : !prestamo && !detalle.trim() ? 'Escribe qué día y a qué hora fuiste.' : null;
+    : pideFecha && !dia ? 'Elige el día.'
+      : pideFecha && hora === null ? 'Elige la hora.' : null;
 
-  const sucio = !!motivo || detalle.length > 0;
+  const sucio = !!motivo || detalle.length > 0 || !!dia || hora !== null;
   const permitirSalir = usePreventRemove(sucio, ({ repeat }) =>
-    confirmar({ titulo: '¿Descartar el reporte?', texto: 'Se borrará lo que escribiste.', si: 'Descartar', no: 'Seguir editando', onSi: () => { setMotivo(null); setDetalle(''); repeat(); } }),
+    confirmar({ titulo: '¿Descartar el reporte?', texto: 'Se borrará lo que escribiste.', si: 'Descartar', no: 'Seguir editando', onSi: () => { setMotivo(null); setDetalle(''); setDia(null); setHora(null); repeat(); } }),
   );
 
   const enviar = async () => {
@@ -42,6 +54,7 @@ export default function Reportar() {
       asunto: prestamo ? `${prestamo.material}, ${prestamo.area}` : `Asistencia en ${motivo}`,
       motivo: prestamo ? motivo : 'No aparece mi asistencia',
       detalle: detalle.trim(),
+      cuando,
     });
     permitirSalir();
     router.replace({ pathname: '/reporte/[folio]', params: { folio, nuevo: '1' } });
@@ -84,8 +97,18 @@ export default function Reportar() {
         </Group>
       </View>
 
+      {pideFecha ? (
+        <View style={{ gap: spacing.lg }}>
+          <SelectorDia label={prestamo ? '¿Qué día fue en realidad?' : '¿Qué día fuiste?'} dias={DIAS} value={dia} onChange={setDia} disabled={enviando} />
+          <SelectorHora label={prestamo ? '¿A qué hora fue?' : '¿A qué hora llegaste?'} hora={hora} minuto={minuto} onHora={setHora} onMinuto={setMinuto} disabled={enviando} />
+          {cuando ? (
+            <Notice tone="neutral" title={prestamo ? 'Fecha correcta' : 'Fuiste el'} text={cuando} />
+          ) : null}
+        </View>
+      ) : null}
+
       <Field
-        label={prestamo ? 'Cuéntanos qué pasó (opcional)' : '¿Qué día y a qué hora fuiste?'}
+        label={prestamo ? 'Cuéntanos qué pasó (opcional)' : '¿Algo más que debamos saber? (opcional)'}
         help={`${detalle.length} de ${MAX} caracteres`}
         value={detalle}
         onChangeText={setDetalle}
